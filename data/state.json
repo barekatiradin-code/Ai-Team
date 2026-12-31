@@ -1,0 +1,19 @@
+{
+  "employees": [
+    {
+      "id": "emxd6dzpklbj",
+      "name": "ساجده",
+      "role": "ایده پرداز",
+      "connector": "ollama",
+      "model": "gemma3:1b"
+    },
+    {
+      "id": "emxd6eu4n86m",
+      "name": "آمنه",
+      "role": "نویسنده",
+      "connector": "ollama",
+      "model": "gemma3:1b"
+    }
+  ],
+  "chains": []
+}
