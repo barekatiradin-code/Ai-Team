@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تیم من</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#1c2630;--mute:#66727f;--line:#d6dde4;--accent:#1d6b8a;--ok:#237a4b;--bad:#b3392f;--warn:#9a6a12;--soft:#e4eef3}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Segoe UI",Tahoma,sans-serif}
+header{max-width:1200px;margin:0 auto;padding:22px 18px 0}
+h1{font-size:28px;margin:0}h2{font-size:18px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 14px;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad)}.chip.ok .dot{background:var(--ok)}
+.chip small{color:var(--mute)}.chip button{font-size:13px;padding:0 8px}
+.layout{max-width:1200px;margin:0 auto;padding:18px;display:grid;grid-template-columns:310px 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+aside .box{padding:12px}
+.emp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.eh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.meta{color:var(--mute);font-size:13px;direction:rtl}.role{font-size:14px;margin:4px 0 8px}
+.badge{font-size:13px;border-radius:999px;padding:0 10px;background:#e8ecf0;color:var(--mute)}
+.badge.working{background:#fff1cf;color:var(--warn)}.badge.done{background:#dff3e6;color:var(--ok)}.badge.error{background:#f8dcd9;color:var(--bad)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:7px}.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:8px}
+input,select,textarea{width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.two{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:5px 14px}
+button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}
+button.main{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;padding:8px 24px}
+button.stop{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600;padding:8px 24px}
+button.del{color:var(--bad)}
+:focus-visible{outline:3px solid #7fb6cc;outline-offset:1px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
+.step{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:#fafbfc}
+.step b{font-size:14px}
+.room{padding:0}
+.rh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.rh h2{margin:0}
+#msgs{display:flex;flex-direction:column;gap:10px;padding:14px;min-height:260px;max-height:62vh;overflow:auto;background:#f7f9fb;border-radius:0 0 8px 8px}
+.msg{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 14px}
+.msg.right{align-self:flex-start;max-width:82%;background:var(--soft)}
+.msg.left{align-self:flex-end;max-width:82%}
+.msg.center{align-self:center;max-width:90%;border-color:var(--accent)}
+.msg.user{background:#f1ecda;border-color:#ddd2a6}
+.msg.sys{align-self:center;background:none;border:none;color:var(--mute);font-size:14px;padding:0}
+.mh{font-size:13px;color:var(--mute)}
+.msg pre{white-space:pre-wrap;word-wrap:break-word;font:inherit;margin:2px 0 0}
+.empty{color:var(--mute);margin:0}
+.hi{display:block;width:100%;text-align:start;margin-bottom:6px;font-size:14px;line-height:1.6}
+.hi small{color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:10px;padding:20px;width:min(480px,92vw);color:var(--ink);font:inherit}
+dialog::backdrop{background:#1c263066}
+#dErr{color:var(--bad);font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>تیم من</h1>
+  <p class="sub">چند هوش مصنوعی مثل کارمندای یه تیم کنار هم کار می‌کنن.</p>
+  <div class="chips" id="chips" aria-label="وضعیت اتصال‌ها"></div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="box">
+      <h2>کارمندها</h2>
+      <div id="emps"></div>
+      <button class="main" id="hire">+ کارمند جدید</button>
+    </div>
+    <div class="box">
+      <h2>تاریخچه</h2>
+      <div id="hist"></div>
+    </div>
+  </aside>
+
+  <section>
+    <div class="box">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="form"></div>
+      <div class="tools">
+        <button class="main" id="go">شروع</button>
+        <button class="stop" id="stop" hidden>توقف</button>
+      </div>
+    </div>
+    <div class="box room">
+      <div class="rh"><h2 id="rt">اتاق گفتگو</h2><button class="del" id="clear">پاک کردن تاریخچه</button></div>
+      <div id="msgs" aria-live="polite"></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dt">کارمند جدید</h2>
+  <label>۱. نوع کارمند<select id="dType"></select></label>
+  <label>۲. مدل<select id="dModel"></select></label>
+  <label id="dManualW" hidden>اسم مدل<input id="dManual" dir="ltr" placeholder="مثلاً llama3.2:latest"></label>
+  <label>۳. اسم<input id="dName" placeholder="مثلاً نویسنده"></label>
+  <label>۴. نقش<textarea id="dRole" rows="3" placeholder="مثلاً نویسندهٔ اسکریپت"></textarea></label>
+  <p id="dErr"></p>
+  <div class="tools"><button id="dCancel">انصراف</button><button class="main" id="dSave">ذخیره</button></div>
+</dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const hdr = { 'X-Panel': '1', 'Content-Type': 'application/json' };
+async function api(u, o = {}) {
+  const r = await fetch(u, { ...o, headers: hdr });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+  return r.json();
+}
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (v === undefined) continue; k.startsWith('on') ? e.addEventListener(k.slice(2), v) : (e[k] = v); }
+  kids.flat().forEach(c => c && e.append(c)); return e;
+}
+const ST = { idle: 'بیکار', working: 'در حال کار', done: 'تموم', error: 'خطا' };
+const MODES = { chain: 'زنجیره', manager: 'مدیر', dialogue: 'گفتگو' };
+const MODEL_RE = /^[\w.\-:\/@+]{1,100}$/;
+const fmt = iso => new Date(iso).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+let conns = [], S = { employees: [], chains: [] }, empState = {}, hist = [], mode = 'chain', running = false, saveT, editing = null;
+const newChain = input => ({ id: '', name: '', steps: [{ empId: '', instruction: '' }], input: input || '' });
+const F = { chain: newChain(), manager: { managerId: '', goal: '', max: 6 }, dialogue: { aId: '', bId: '', roleA: '', roleB: '', topic: '', rounds: 3, sumId: '' } };
+const saveS = () => { clearTimeout(saveT); saveT = setTimeout(() => api('/api/state', { method: 'PUT', body: JSON.stringify(S) }), 250); };
+
+/* ---------- اتصال‌ها ---------- */
+function renderChips() {
+  $('#chips').replaceChildren(...conns.map(c => {
+    const chip = el('span', { className: 'chip' + (c.ok ? ' ok' : '') }, el('span', { className: 'dot' }), c.name, el('small', {}, c.detail));
+    if (c.needsKey) chip.append(el('button', { onclick: async () => {
+      const k = prompt('کلید API اوپن‌روتر رو اینجا بچسبون:'); if (k == null) return;
+      await api('/api/settings', { method: 'PUT', body: JSON.stringify({ openrouterKey: k.trim() }) }); load();
+    } }, 'کلید'));
+    return chip;
+  }));
+}
+
+/* ---------- کارمندها ---------- */
+function renderEmps() {
+  const box = $('#emps');
+  if (!S.employees.length) return box.replaceChildren(el('p', { className: 'empty' }, 'هنوز کارمندی نداری. با «کارمند جدید» اولین نفر رو استخدام کن.'));
+  box.replaceChildren(...S.employees.map(e => {
+    const c = conns.find(x => x.id === e.connector), s = empState[e.id] || 'idle';
+    return el('div', { className: 'emp' },
+      el('div', { className: 'eh' }, el('b', {}, e.name), el('span', { className: 'badge ' + s }, ST[s])),
+      el('div', { className: 'meta' }, (c ? c.name : e.connector) + ' · ' + (e.model || 'مدل پیش‌فرض')),
+      el('div', { className: 'role' }, e.role || '—'),
+      el('div', { className: 'tools' },
+        el('button', { disabled: running, onclick: () => openDlg(e) }, 'ویرایش'),
+        el('button', { className: 'del', disabled: running, onclick: () => { if (confirm('«' + e.name + '» حذف بشه؟')) { S.employees = S.employees.filter(x => x !== e); saveS(); renderAll(); } } }, 'حذف')));
+  }));
+}
+
+async function fillModels(sel) {
+  const cid = $('#dType').value;
+  $('#dModel').replaceChildren(el('option', { value: '', textContent: 'در حال گرفتن لیست مدل‌ها…' }));
+  let list = []; try { list = (await api('/api/models?connector=' + encodeURIComponent(cid))).models; } catch {}
+  $('#dModel').replaceChildren(
+    el('option', { value: '', textContent: cid === 'ollama' ? 'خودکار (اولین مدل نصب‌شده)' : 'پیش‌فرض خود ابزار' }),
+    ...list.map(m => el('option', { value: m.id, textContent: m.label || m.id })),
+    el('option', { value: '__manual', textContent: 'نوشتن دستی اسم مدل…' }));
+  if (sel) { if (list.some(m => m.id === sel)) $('#dModel').value = sel; else { $('#dModel').value = '__manual'; $('#dManual').value = sel; } }
+  $('#dManualW').hidden = $('#dModel').value !== '__manual';
+}
+function openDlg(emp) {
+  editing = emp || null; $('#dt').textContent = emp ? 'ویرایش کارمند' : 'کارمند جدید'; $('#dErr').textContent = '';
+  $('#dType').replaceChildren(...conns.map(c => el('option', { value: c.id, disabled: !c.ok && !(emp && emp.connector === c.id), textContent: c.name + (c.ok ? '' : ' (در دسترس نیست)') })));
+  const first = conns.find(c => c.ok);
+  $('#dType').value = emp ? emp.connector : (first ? first.id : conns[0].id);
+  $('#dName').value = emp ? emp.name : ''; $('#dRole').value = emp ? emp.role : ''; $('#dManual').value = '';
+  fillModels(emp ? emp.model : ''); $('#dlg').showModal();
+}
+$('#hire').onclick = () => openDlg();
+$('#dType').onchange = () => fillModels('');
+$('#dModel').onchange = () => { $('#dManualW').hidden = $('#dModel').value !== '__manual'; };
+$('#dCancel').onclick = () => $('#dlg').close();
+$('#dSave').onclick = () => {
+  const name = $('#dName').value.trim(), model = $('#dModel').value === '__manual' ? $('#dManual').value.trim() : $('#dModel').value;
+  const err = !name ? 'یه اسم بنویس.' : (model && !MODEL_RE.test(model)) ? 'اسم مدل فقط می‌تونه حروف انگلیسی، عدد و . - _ : / باشه.' : '';
+  if (err) return ($('#dErr').textContent = err);
+  const data = { name, role: $('#dRole').value.trim(), connector: $('#dType').value, model };
+  if (editing) Object.assign(editing, data); else S.employees.push({ id: uid('e'), ...data });
+  saveS(); $('#dlg').close(); renderAll();
+};
+
+/* ---------- فرم‌های سه حالت ---------- */
+const empSel = (obj, key) => el('select', { onchange: e => { obj[key] = e.target.value; } },
+  el('option', { value: '', textContent: '— انتخاب کارمند —' }),
+  ...S.employees.map(e => el('option', { value: e.id, selected: obj[key] === e.id, textContent: e.name })));
+const inp = (obj, key, o = {}) => el(o.area ? 'textarea' : 'input', { value: obj[key] ?? '', rows: o.rows, placeholder: o.ph, type: o.type, min: o.min, max: o.max,
+  oninput: e => { obj[key] = o.num ? +e.target.value : e.target.value; } });
+const lab = (t, ...k) => el('label', {}, t, ...k);
+const swap = (a, i, j) => { if (j >= 0 && j < a.length) [a[i], a[j]] = [a[j], a[i]]; renderForm(); };
+
+function renderTabs() {
+  $('#tabs').replaceChildren(...Object.entries(MODES).map(([k, v]) => {
+    const b = el('button', { disabled: running, onclick: () => { mode = k; renderTabs(); renderForm(); } }, v);
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(mode === k)); return b;
+  }));
+}
+function renderForm() {
+  const box = $('#form');
+  if (mode === 'chain') {
+    const c = F.chain;
+    box.replaceChildren(
+      el('div', { className: 'two' },
+        lab('زنجیرهٔ ذخیره‌شده', el('select', { onchange: e => { const x = S.chains.find(k => k.id === e.target.value); F.chain = x ? { ...JSON.parse(JSON.stringify(x)), input: c.input } : newChain(c.input); renderForm(); } },
+          el('option', { value: '', textContent: '— زنجیرهٔ جدید —' }), ...S.chains.map(k => el('option', { value: k.id, selected: k.id === c.id, textContent: k.name })))),
+        lab('اسم زنجیره', inp(c, 'name', { ph: 'مثلاً ساخت محتوای ویدیو' }))),
+      ...c.steps.map((s, i) => el('div', { className: 'step' },
+        el('b', {}, 'قدم ' + (i + 1)), lab('کارمند', empSel(s, 'empId')),
+        lab('دستور (خروجی قدم قبل خودکار بهش داده می‌شه)', inp(s, 'instruction', { area: true, rows: 2 })),
+        el('div', { className: 'tools' },
+          el('button', { onclick: () => swap(c.steps, i, i - 1) }, 'بالا'), el('button', { onclick: () => swap(c.steps, i, i + 1) }, 'پایین'),
+          el('button', { className: 'del', disabled: c.steps.length < 2, onclick: () => { c.steps.splice(i, 1); renderForm(); } }, 'حذف قدم')))),
+      el('div', { className: 'tools' },
+        el('button', { onclick: () => { c.steps.push({ empId: '', instruction: '' }); renderForm(); } }, '+ قدم'),
+        el('button', { onclick: () => {
+          if (!c.name.trim()) return alert('اول یه اسم برای زنجیره بنویس.');
+          if (!c.id) c.id = uid('c');
+          const copy = { id: c.id, name: c.name.trim(), steps: c.steps.map(s => ({ ...s })) }, i = S.chains.findIndex(k => k.id === c.id);
+          i >= 0 ? S.chains[i] = copy : S.chains.push(copy); saveS(); renderForm();
+        } }, 'ذخیرهٔ زنجیره'),
+        el('button', { className: 'del', disabled: !c.id, onclick: () => { S.chains = S.chains.filter(k => k.id !== c.id); F.chain = newChain(c.input); saveS(); renderForm(); } }, 'حذف زنجیره')),
+      lab('ورودی اولیه (اختیاری)', inp(c, 'input', { area: true, rows: 2, ph: 'مثلاً: موضوع ویدیو: آموزش گیتار برای مبتدی‌ها' })));
+  } else if (mode === 'manager') {
+    const m = F.manager;
+    box.replaceChildren(
+      lab('مدیر (بقیهٔ کارمندها زیردست‌اش هستن)', empSel(m, 'managerId')),
+      lab('هدف', inp(m, 'goal', { area: true, rows: 3, ph: 'مثلاً: یه برنامهٔ محتوایی یک‌هفته‌ای برای کانال یوتیوبم بساز' })),
+      lab('سقف تعداد مرحله (پیش‌فرض ۶)', inp(m, 'max', { type: 'number', min: 1, max: 12, num: true })));
+  } else {
+    const d = F.dialogue;
+    box.replaceChildren(
+      el('div', { className: 'two' }, lab('نفر اول (سمت راست)', empSel(d, 'aId')), lab('نقش نفر اول', inp(d, 'roleA', { ph: 'مثلاً موافق' }))),
+      el('div', { className: 'two' }, lab('نفر دوم (سمت چپ)', empSel(d, 'bId')), lab('نقش نفر دوم', inp(d, 'roleB', { ph: 'مثلاً مخالف' }))),
+      lab('موضوع', inp(d, 'topic', { area: true, rows: 2 })),
+      el('div', { className: 'two' }, lab('تعداد دورها (پیش‌فرض ۳، حداکثر ۶)', inp(d, 'rounds', { type: 'number', min: 1, max: 6, num: true })), lab('جمع‌بندی رو کی بنویسه؟', empSel(d, 'sumId'))));
+  }
+}
+
+/* ---------- اتاق گفتگو ---------- */
+let msgEls = {}, viewing = false;
+function clearRoom(title) { msgEls = {}; $('#msgs').replaceChildren(); $('#rt').textContent = title || 'اتاق گفتگو'; }
+function addMsg(m) {
+  const box = $('#msgs'), near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  const pre = el('pre', { textContent: m.text });
+  box.append(el('div', { className: 'msg ' + (m.kind || '') + ' ' + (m.side || '') }, m.kind === 'sys' ? null : el('div', { className: 'mh' }, `از ${m.from} به ${m.to} · ${fmt(m.time)}`), pre));
+  msgEls[m.id] = pre; if (near) box.scrollTop = box.scrollHeight;
+}
+function setRunUI() {
+  $('#go').hidden = running; $('#stop').hidden = !running; $('#clear').disabled = running; $('#hire').disabled = running;
+  renderTabs(); renderEmps();
+}
+async function start() {
+  let b;
+  if (mode === 'chain') {
+    const c = F.chain; if (c.steps.some(s => !s.empId || !s.instruction.trim())) return alert('برای هر قدم، هم کارمند و هم دستور رو پر کن.');
+    b = { mode, name: c.name, input: c.input, steps: c.steps };
+  } else if (mode === 'manager') {
+    const m = F.manager; if (!m.managerId || !m.goal.trim()) return alert('مدیر و هدف رو پر کن.');
+    b = { mode, managerId: m.managerId, goal: m.goal, maxSteps: m.max };
+  } else {
+    const d = F.dialogue; if (!d.aId || !d.bId || !d.sumId || !d.topic.trim()) return alert('دو نفر، موضوع و کسی که جمع‌بندی می‌نویسه رو انتخاب کن.');
+    if (d.aId === d.bId) return alert('دو نفر باید با هم فرق داشته باشن.');
+    b = { mode, aId: d.aId, bId: d.bId, roleA: d.roleA, roleB: d.roleB, topic: d.topic, rounds: d.rounds, sumId: d.sumId };
+  }
+  running = true; empState = {}; viewing = false; clearRoom('اتاق گفتگو — ' + MODES[mode]); setRunUI();
+  try {
+    const r = await fetch('/api/run', { method: 'POST', headers: hdr, body: JSON.stringify(b) });
+    if (!r.ok) alert((await r.json()).error);
+    else {
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+      for (;;) {
+        const { value, done } = await rd.read(); if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let k; while ((k = buf.indexOf('\n\n')) >= 0) {
+          const line = buf.slice(0, k); buf = buf.slice(k + 2); if (!line.startsWith('data:')) continue;
+          const ev = JSON.parse(line.slice(5));
+          if (ev.type === 'msg') addMsg(ev.msg);
+          if (ev.type === 'chunk' && msgEls[ev.id]) { const bx = $('#msgs'), near = bx.scrollHeight - bx.scrollTop - bx.clientHeight < 80; msgEls[ev.id].textContent += ev.text; if (near) bx.scrollTop = bx.scrollHeight; }
+          if (ev.type === 'emp') { empState[ev.id] = ev.state; renderEmps(); }
+        }
+      }
+    }
+  } catch (e) { alert('ارتباط با پنل قطع شد: ' + e.message); }
+  running = false; setRunUI(); loadHist();
+}
+$('#go').onclick = start;
+$('#stop').onclick = () => api('/api/stop', { method: 'POST', body: '{}' });
+$('#clear').onclick = async () => { if (!confirm('همهٔ تاریخچه پاک بشه؟')) return; await api('/api/history', { method: 'DELETE' }); clearRoom(); loadHist(); };
+
+/* ---------- تاریخچه ---------- */
+function renderHist() {
+  const box = $('#hist');
+  if (!hist.length) return box.replaceChildren(el('p', { className: 'empty' }, 'هنوز اجرایی نداری.'));
+  const stl = { done: 'تموم شد', stopped: 'متوقف شد', error: 'خطا', running: 'نیمه‌کاره' };
+  box.replaceChildren(...hist.map(h => el('button', { className: 'hi', disabled: running, onclick: () => {
+    clearRoom(h.title); h.messages.forEach(addMsg); $('#msgs').scrollTop = 0;
+  } }, h.title || MODES[h.mode], el('br'), el('small', {}, new Date(h.startedAt).toLocaleString('fa-IR') + ' · ' + (stl[h.status] || '')))));
+}
+async function loadHist() { try { hist = await api('/api/history'); } catch {} renderHist(); }
+
+function renderAll() { renderChips(); renderEmps(); renderTabs(); renderForm(); }
+async function load() {
+  [conns, S] = await Promise.all([api('/api/connectors'), api('/api/state')]);
+  if (!F.chain.steps.length) F.chain = newChain(); renderAll(); loadHist();
+}
+load();
+</script>
+</body>
+</html>
